@@ -1,0 +1,204 @@
+﻿<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="theme-color" content="#000000" />
+<title>РЃР»РєР°</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+
+<!-- SVG-С„РёР»СЊС‚СЂС‹: РїСЂРµР»РѕРјР»РµРЅРёРµ РґР»СЏ СЃС‚РµРєР»Р° -->
+<svg class="svg-defs" aria-hidden="true">
+  <defs>
+    <filter id="lg-refract" x="-25%" y="-25%" width="150%" height="150%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.009 0.013" numOctaves="2" seed="11" result="n">
+        <animate attributeName="baseFrequency" dur="22s" values="0.009 0.013;0.015 0.008;0.009 0.013" repeatCount="indefinite" />
+      </feTurbulence>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="22" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+    <filter id="lg-glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="10" result="b" />
+      <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+    </filter>
+  </defs>
+</svg>
+
+<div class="backdrop" aria-hidden="true">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+  <div class="snow" id="snow"></div>
+  <div class="grain"></div>
+</div>
+
+<!-- в•ђв•ђв•ђ NAVIGATION BAR в•ђв•ђв•ђ -->
+<header class="navbar glass-nav">
+  <button class="nav-back" id="navBack" aria-label="РќР°Р·Р°Рґ" hidden>
+    <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>
+    <span>РќР°Р·Р°Рґ</span>
+  </button>
+  <h1 class="nav-title" id="navTitle">РЃР»РєР°</h1>
+  <button class="nav-action" id="navAction" aria-label="Р”РµР№СЃС‚РІРёРµ">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>
+  </button>
+</header>
+
+<main class="content">
+
+  <!-- в•ђв•ђв•ђ РЎР•Р“РњР•РќРўРР РћР’РђРќРќР«Р™ РљРћРќРўР РћР› в•ђв•ђв•ђ -->
+  <div class="segmented glass" id="segmented" role="tablist">
+    <div class="segmented-thumb" id="segThumb"></div>
+    <button class="seg-btn is-active" data-view="tree" role="tab">РЃР»РєР°</button>
+    <button class="seg-btn" data-view="top" role="tab">РўРѕРї</button>
+    <button class="seg-btn" data-view="profile" role="tab">РџСЂРѕС„РёР»СЊ</button>
+  </div>
+
+  <!-- в•ђв•ђв•ђ Р­РљР РђРќ: РЃР›РљРђ в•ђв•ђв•ђ -->
+  <section class="view is-active" data-view="tree">
+    <div class="tree-card glass" id="treeCard">
+      <div class="tree-stage" id="treeStage">
+        <img class="tree-img" src="/tree-web.webp" alt="Новогодняя ёлка" draggable="false" />
+        <div class="garland-layer" id="garland"></div>
+        <div class="ornament-layer" id="ornamentLayer"></div>
+      </div>
+
+      <div class="tree-stats" id="treeStats"></div>
+    </div>
+
+    <button class="primary-btn" id="addBtn">
+      <svg viewBox="0 0 24 24" class="ico"><path d="M12 5v14M5 12h14" /></svg>
+      Р”РѕР±Р°РІРёС‚СЊ СѓРєСЂР°С€РµРЅРёРµ
+    </button>
+  </section>
+
+  <!-- в•ђв•ђв•ђ Р­РљР РђРќ: РўРћРџ в•ђв•ђв•ђ -->
+  <section class="view" data-view="top">
+    <div class="section-head">
+      <h2>РўРѕРї СѓРєСЂР°С€РµРЅРёР№</h2>
+      <span class="muted">РїРѕ Р»Р°Р№РєР°Рј</span>
+    </div>
+    <div class="top-list" id="topList"></div>
+  </section>
+
+  <!-- в•ђв•ђв•ђ Р­РљР РђРќ: РџР РћР¤РР›Р¬ в•ђв•ђв•ђ -->
+  <section class="view" data-view="profile">
+    <div class="profile-head glass">
+      <div class="avatar" id="profileAvatar">рџЋ„</div>
+      <div class="profile-meta">
+        <strong id="profileName">Р“РѕСЃС‚СЊ</strong>
+        <span id="profileHandle" class="muted">@username</span>
+      </div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat glass"><b id="statOrn">0</b><span>СѓРєСЂР°С€РµРЅРёР№</span></div>
+      <div class="stat glass"><b id="statLikes">0</b><span>Р»Р°Р№РєРѕРІ</span></div>
+      <div class="stat glass"><b id="statTotal">0</b><span>РЅР° С‘Р»РєРµ</span></div>
+    </div>
+
+    <div class="section-head"><h2>РњРѕРё РёРіСЂСѓС€РєРё</h2></div>
+    <div class="my-grid" id="myGrid"></div>
+  </section>
+
+</main>
+
+<!-- в•ђв•ђв•ђ РќРР–РќРЇРЇ РџРђРќР•Р›Р¬ в•ђв•ђв•ђ -->
+<nav class="tabbar glass-nav">
+  <button class="tab-btn is-active" data-view="tree">
+    <svg viewBox="0 0 24 24"><path d="M12 3l6 8h-3.5l4 6H5.5l4-6H6z" /><path d="M12 17v4" /></svg>
+    <span>РЃР»РєР°</span>
+  </button>
+  <button class="tab-btn" data-view="top">
+    <svg viewBox="0 0 24 24"><path d="M12 4l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4L4.2 9.7l5.4-.8z" /></svg>
+    <span>РўРѕРї</span>
+  </button>
+  <button class="tab-btn" data-view="profile">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6" /><path d="M5 20c1.2-3.6 3.8-5.2 7-5.2s5.8 1.6 7 5.2" /></svg>
+    <span>РџСЂРѕС„РёР»СЊ</span>
+  </button>
+</nav>
+
+<!-- в•ђв•ђв•ђ Р Р•Р”РђРљРўРћР  (bottom sheet) в•ђв•ђв•ђ -->
+<div class="sheet-backdrop" id="editorBackdrop"></div>
+<section class="editor-sheet" id="editorSheet" aria-hidden="true">
+  <div class="sheet-grab"></div>
+
+  <div class="editor-head">
+    <button class="text-btn" id="cancelEdit">РћС‚РјРµРЅР°</button>
+    <strong>РќРѕРІР°СЏ РёРіСЂСѓС€РєР°</strong>
+    <button class="text-btn accent" id="saveEdit">РџРѕРІРµСЃРёС‚СЊ</button>
+  </div>
+
+  <div class="canvas-wrap glass" id="canvasWrap">
+    <canvas class="shape-preview" id="shapePreview" width="512" height="512" aria-hidden="true"></canvas>
+    <canvas id="paintCanvas" width="512" height="512" aria-label="РҐРѕР»СЃС‚ РёРіСЂСѓС€РєРё"></canvas>
+    <div class="canvas-hint" id="canvasHint">Р РёСЃСѓР№ РїР°Р»СЊС†РµРј</div>
+  </div>
+
+  <!-- РІС‹Р±РѕСЂ С„РѕСЂРјС‹ -->
+  <div class="shapes glass" id="shapes">
+    <button class="shape-btn is-active" data-shape="ball">
+      <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" /></svg><span>РЁР°СЂ</span>
+    </button>
+    <button class="shape-btn" data-shape="star">
+      <svg viewBox="0 0 40 40"><path d="M20 6l4.2 8.6 9.5 1.4-6.9 6.7 1.6 9.4L20 27.7l-8.4 4.4 1.6-9.4-6.9-6.7 9.5-1.4z" /></svg><span>Р—РІРµР·РґР°</span>
+    </button>
+    <button class="shape-btn" data-shape="snowflake">
+      <svg viewBox="0 0 40 40"><path d="M20 5v30M7 12.5l26 15M33 12.5l-26 15" /><path d="M20 11l-3.5-3.5M20 11l3.5-3.5M20 29l-3.5 3.5M20 29l3.5 3.5" /></svg><span>РЎРЅРµР¶РёРЅРєР°</span>
+    </button>
+    <button class="shape-btn" data-shape="bell">
+      <svg viewBox="0 0 40 40"><path d="M11 27c0-9 2-13 9-13s9 4 9 13z" /><circle cx="20" cy="31" r="3" /></svg><span>РљРѕР»РѕРєРѕР»</span>
+    </button>
+  </div>
+
+  <!-- РїР°Р»РёС‚СЂР° -->
+  <div class="palette glass" id="palette"></div>
+
+  <!-- РїР°РЅРµР»СЊ РёРЅСЃС‚СЂСѓРјРµРЅС‚РѕРІ -->
+  <div class="toolbar glass">
+    <button class="tool is-active" data-tool="brush" aria-label="РљРёСЃС‚СЊ">
+      <svg viewBox="0 0 24 24"><path d="M4 20c3 0 4-2 4-4 0-1.6 1.3-2.4 2.4-3.4L18 5l1 1-7.6 7.6C10.4 14.7 9.6 16 8 16c-2 0-4 1-4 4z" /></svg>
+    </button>
+    <button class="tool" data-tool="eraser" aria-label="Р›Р°СЃС‚РёРє">
+      <svg viewBox="0 0 24 24"><path d="M8 19l-4-4 8-8 6 6-6 6z" /><path d="M4 20h16" /></svg>
+    </button>
+    <button class="tool" data-tool="fill" aria-label="Р—Р°Р»РёРІРєР°">
+      <svg viewBox="0 0 24 24"><path d="M5 12l7-7 7 7-7 7z" /><path d="M19 15c1.5 2 2 3 2 4a2 2 0 1 1-4 0c0-1 .5-2 2-4z" /></svg>
+    </button>
+    <div class="tool-sep"></div>
+    <button class="tool" id="undoBtn" aria-label="РћС‚РјРµРЅРёС‚СЊ">
+      <svg viewBox="0 0 24 24"><path d="M9 8H5V4" /><path d="M5 8a8 8 0 1 1-1 7" /></svg>
+    </button>
+    <button class="tool" id="redoBtn" aria-label="РџРѕРІС‚РѕСЂРёС‚СЊ">
+      <svg viewBox="0 0 24 24"><path d="M15 8h4V4" /><path d="M19 8a8 8 0 1 0 1 7" /></svg>
+    </button>
+    <div class="tool-sep"></div>
+    <button class="tool" id="clearBtn" aria-label="РћС‡РёСЃС‚РёС‚СЊ">
+      <svg viewBox="0 0 24 24"><path d="M6 7h12M9 7V5h6v2M8 7l1 13h6l1-13" /></svg>
+    </button>
+  </div>
+
+  <!-- СЂР°Р·РјРµСЂ РєРёСЃС‚Рё -->
+  <div class="brush-row glass">
+    <span class="brush-label">РљРёСЃС‚СЊ</span>
+    <input type="range" id="brushSize" min="2" max="48" value="14" />
+    <span class="brush-value" id="brushValue">14</span>
+  </div>
+</section>
+
+<!-- в•ђв•ђв•ђ РљРђР РўРћР§РљРђ РЈРљР РђРЁР•РќРРЇ в•ђв•ђв•ђ -->
+<div class="sheet-backdrop" id="detailBackdrop"></div>
+<section class="detail-sheet" id="detailSheet" aria-hidden="true">
+  <div class="sheet-grab"></div>
+  <div id="detailBody"></div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script src="/app.js"></script>
+</body>
+</html>
