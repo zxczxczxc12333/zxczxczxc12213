@@ -190,6 +190,11 @@ function toggleLike(ornamentId, userId) {
 
 /* ---------- Группы ---------- */
 
+// Миграция: колонка для запоминания темы форума группы.
+try {
+  db.exec('ALTER TABLE groups ADD COLUMN thread_id INTEGER');
+} catch {}
+
 const upsertGroupStmt = db.prepare(`
   INSERT INTO groups (tg_chat_id, title, created_at)
   VALUES (?, ?, ?)
@@ -199,6 +204,18 @@ const upsertGroupStmt = db.prepare(`
 
 function upsertGroup(chatId, title) {
   return upsertGroupStmt.get(chatId, title ?? null, Math.floor(Date.now() / 1000));
+}
+
+const setThreadStmt = db.prepare('UPDATE groups SET thread_id = ? WHERE tg_chat_id = ?');
+const getThreadStmt = db.prepare('SELECT thread_id FROM groups WHERE tg_chat_id = ?');
+
+function setGroupThread(chatId, threadId) {
+  if (!threadId) return;
+  setThreadStmt.run(threadId, chatId);
+}
+
+function getGroupThread(chatId) {
+  return getThreadStmt.get(chatId)?.thread_id ?? null;
 }
 
 module.exports = {
@@ -217,5 +234,7 @@ module.exports = {
   countByChat: (chatId) => countByChatStmt.get(chatId).n,
   totalLikesForUser: (userId, chatId) => totalLikesForUser(userId, chatId),
   toggleLike,
+  setGroupThread,
+  getGroupThread,
   upsertGroup
 };
