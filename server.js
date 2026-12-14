@@ -3,11 +3,17 @@ const path = require('path');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Указываем Express, что папка public находится в той же директории, что и server.js
+// Импортируем бота (он запускается внутри bot.js)
+require('./bot');
+
+// Раздача статики из папки public
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Дополнительная проверка: отдаем index.html для всех запросов (для работы SPA)
-app.get('*', (req, res) => {
+// Эндпоинты API (если нужны, можно добавить здесь)
+// ...
+
+// Для Express v5 используем /* вместо *
+app.get('/*', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
