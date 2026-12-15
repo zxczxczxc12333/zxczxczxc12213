@@ -382,7 +382,7 @@ html[data-theme="light"] .segmented-thumb {
   50%      { opacity: 1; transform: scale(1.18); }
 }
 
-.ornament-layer { position: absolute; inset: 0; }
+.ornament-layer { position: absolute; inset: 0; z-index: 2; }
 
 /* СѓРєСЂР°С€РµРЅРёРµ РЅР° С‘Р»РєРµ */
 .orn {
