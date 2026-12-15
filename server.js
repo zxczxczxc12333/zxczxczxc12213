@@ -28,7 +28,7 @@ app.use((req, res, next) => {
 
 /* ---------- Статика ---------- */
 // Mini App не должен кэшироваться: Telegram WebView агрессивно кэширует JS/CSS.
-app.use(express.static(path.join(__dirname, 'public'), {
+app.use(express.static(__dirname, {
   etag: true,
   setHeaders(res, filePath) {
     if (/\.(html|js|css)$/.test(filePath)) res.setHeader('Cache-Control', 'no-cache');
