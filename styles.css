@@ -1,3 +1,11 @@
+@font-face {
+  font-family: 'Minecraft Pixel';
+  src: url('/fonts/PressStart2P-Regular.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
 /* @font-face { font-family: 'Minecraft Rus'; src: url('/fonts/VT323.ttf') format('truetype'); font-display: swap; }
 
 в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ
@@ -46,7 +54,7 @@
   --text-3: rgba(235, 235, 245, 0.38);
 
   --bg: #04070f;
-  --font-main: 'Minecraft Rus', 'Courier New', monospace;
+  --font-main: 'Minecraft Pixel', 'Courier New', monospace;
   --font-body: system-ui, -apple-system, sans-serif;
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -71,7 +79,7 @@ html[data-theme="light"] {
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
 html, body {
-  font-family: var(--font-main);
+  font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   overscroll-behavior-y: none;
@@ -1041,8 +1049,23 @@ html.lite-glass {
 }
 html.lite-glass .glass::after { display: none; }
 html.lite-glass .blob { filter: blur(42px); animation: none; }
-h1, h2, h3, .seg-btn, .primary-btn, .tab-btn span, .brand {
+h1, h2, h3, .seg-btn, .primary-btn, .tab-btn span, .brand,
+.nav-title, .nav-back, .text-btn, .editor-head strong,
+.shape-btn span, .brush-label, .brush-value {
   font-family: var(--font-main);
-  letter-spacing: 0.5px;
+  letter-spacing: 0;
+  line-height: 1.5;
 }
+
+/* Пиксельный шрифт — на заголовках и коротких элементах интерфейса,
+   чтобы длинные подписи оставались компактными и читабельными. */
+.nav-title { font-size: 12px; }
+.nav-back { font-size: 10px; }
+.seg-btn { font-size: 10px; }
+.primary-btn { font-size: 10px; }
+.tab-btn span { font-size: 8px; }
+.section-head h2 { font-size: 11px; line-height: 1.6; }
+.detail-info h3 { font-size: 10px; line-height: 1.6; }
+.text-btn, .editor-head strong { font-size: 9px; }
+.shape-btn span, .brush-label, .brush-value { font-size: 8px; }
 
