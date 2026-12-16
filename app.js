@@ -213,7 +213,7 @@ function renderTree() {
 function renderTop() {
   const list = $('#topList');
   if (!state.top.length) {
-    list.innerHTML = '<div class="empty glass" style="border-radius:var(--r-card)"><span class="big">${emojiIcon('star')}</span>Пока пусто. Повесь первое украшение — и оно станет лидером.</div>';
+    list.innerHTML = `<div class="empty glass" style="border-radius:var(--r-card)"><span class="big">${emojiIcon('star')}</span>Пока пусто. Повесь первое украшение — и оно станет лидером.</div>`;
     return;
   }
 
@@ -266,7 +266,7 @@ function renderProfile() {
 
   const grid = $('#myGrid');
   if (!me.ornaments.length) {
-    grid.innerHTML = '<div class="empty glass" style="border-radius:var(--r-card);grid-column:1/-1"><span class="big">${emojiIcon('palette')}</span>Ты ещё не нарисовал игрушку.<br>Нажми «Добавить украшение».</div>';
+    grid.innerHTML = `<div class="empty glass" style="border-radius:var(--r-card);grid-column:1/-1"><span class="big">${emojiIcon('palette')}</span>Ты ещё не нарисовал игрушку.<br>Нажми «Добавить украшение».</div>`;
     return;
   }
 
@@ -1056,7 +1056,7 @@ async function boot() {
     if (e.status === 401) {
       toast('Открой приложение через Telegram');
       $('#ornamentLayer').innerHTML = '';
-      $('#topList').innerHTML = '<div class="empty glass" style="border-radius:var(--r-card)"><span class="big">🔒</span>Нужен вход через Telegram</div>';
+      $('#topList').innerHTML = `<div class="empty glass" style="border-radius:var(--r-card)"><span class="big">${emojiIcon('lock')}</span>Нужен вход через Telegram</div>`;
     } else {
       toast('Не удалось загрузить ёлку');
     }
