@@ -546,6 +546,13 @@ function initEditor() {
     });
   });
 
+  $('#photoUpload').addEventListener('click', () => $('#photoInput').click());
+  $('#photoInput').addEventListener('change', (event) => {
+    const file = event.currentTarget.files?.[0];
+    if (file) loadPhotoFile(file);
+    event.currentTarget.value = '';
+  });
+
   $('#undoBtn').addEventListener('click', undo);
   $('#redoBtn').addEventListener('click', redo);
   $('#clearBtn').addEventListener('click', () => {
@@ -571,6 +578,58 @@ function initEditor() {
       haptic.select();
     });
   });
+}
+
+function loadPhotoFile(file) {
+  const allowedTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
+  if (!allowedTypes.has(file.type)) {
+    toast('Выбери фото в формате JPG, PNG или WebP');
+    haptic.error();
+    return;
+  }
+  if (file.size > 12 * 1024 * 1024) {
+    toast('Фото слишком большое — максимум 12 МБ');
+    haptic.error();
+    return;
+  }
+
+  const objectUrl = URL.createObjectURL(file);
+  const image = new Image();
+
+  image.onload = () => {
+    try {
+      pushHistory();
+      const canvasSize = editor.canvas.width;
+      const scale = Math.max(canvasSize / image.naturalWidth, canvasSize / image.naturalHeight);
+      const width = image.naturalWidth * scale;
+      const height = image.naturalHeight * scale;
+      const x = (canvasSize - width) / 2;
+      const y = (canvasSize - height) / 2;
+
+      editor.ctx.clearRect(0, 0, canvasSize, canvasSize);
+      editor.ctx.drawImage(image, x, y, width, height);
+      editor.hasMarks = true;
+      markUsed();
+      editor.tool = 'brush';
+      $('.tool[data-tool]').forEach((tool) => tool.classList.toggle('is-active', tool.dataset.tool === 'brush'));
+      haptic.success();
+      toast('Фото загружено — можешь дорисовать');
+    } catch (error) {
+      console.error('[editor] photo import:', error);
+      toast('Не удалось обработать фото');
+      haptic.error();
+    } finally {
+      URL.revokeObjectURL(objectUrl);
+    }
+  };
+
+  image.onerror = () => {
+    URL.revokeObjectURL(objectUrl);
+    toast('Не удалось открыть это фото');
+    haptic.error();
+  };
+
+  image.src = objectUrl;
 }
 
 function resetCanvas() {
@@ -881,7 +940,7 @@ async function saveOrnament() {
   }
   if (!painted) {
     haptic.error();
-    toast('Сначала нарисуй игрушку или выбери «Заливку»');
+    toast('Сначала нарисуй игрушку или загрузи фото');
     return;
   }
 
@@ -918,6 +977,7 @@ async function saveOrnament() {
     haptic.error();
     const msg = e.payload?.error === 'tree_full'
       ? `Ёлка заполнена: максимум ${SLOTS.length} игрушек`
+      : e.status === 413 ? 'Изображение слишком большое — попробуй другое фото'
       : e.status === 409 ? 'У тебя уже есть игрушка на этой ёлке' : 'Не удалось сохранить игрушку';
     toast(msg);
   } finally {
