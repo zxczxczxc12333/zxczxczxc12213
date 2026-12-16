@@ -7,12 +7,19 @@ const fs = require('node:fs');
 const express = require('express');
 const db = require('./db');
 const { validateInitData, verifyChatId } = require('./auth');
-const { saveOrnamentImage, slotFor, DATA_DIR } = require('./render');
+const { saveOrnamentImage, slotFor, SLOTS, DATA_DIR } = require('./render');
 const botModule = require('./bot');
 
 const BOT_TOKEN = process.env.BOT_TOKEN;
 if (!BOT_TOKEN) throw new Error('BOT_TOKEN is required. Copy .env.example to .env and set the bot token.');
 const PORT = Number(process.env.PORT || 3100);
+
+// Repair duplicate slots left by older versions before accepting new ornaments.
+const slotRepair = db.repairSlots(SLOTS.length);
+if (slotRepair.repaired) console.log(`[db] исправлено занятых слотов: ${slotRepair.repaired}`);
+if (slotRepair.overCapacity.length) {
+  console.warn('[db] есть ёлки с количеством игрушек выше вместимости:', slotRepair.overCapacity);
+}
 
 const app = express();
 app.use(express.json({ limit: '12mb' }));
@@ -27,13 +34,31 @@ app.use((req, res, next) => {
 });
 
 /* ---------- Статика ---------- */
-// Mini App не должен кэшироваться: Telegram WebView агрессивно кэширует JS/CSS.
-app.use(express.static(__dirname, {
+// Не публикуем весь корень проекта: в нём находятся код бота, конфигурация и /data.
+// Разрешены только файлы, которые реально нужны браузеру.
+const PUBLIC_ROOT_FILES = new Set([
+  '/',
+  '/index.html',
+  '/landing.html',
+  '/styles.css',
+  '/app.js',
+  '/tree-web.webp',
+  '/fonts/PressStart2P-Regular.ttf'
+]);
+const servePublicFile = express.static(__dirname, {
   etag: true,
+  dotfiles: 'deny',
+  index: 'index.html',
   setHeaders(res, filePath) {
     if (/\.(html|js|css)$/.test(filePath)) res.setHeader('Cache-Control', 'no-cache');
   }
-}));
+});
+app.use((req, res, next) => {
+  if (!PUBLIC_ROOT_FILES.has(req.path)) return next();
+  servePublicFile(req, res, next);
+});
+
+// Картинки игрушек остаются публичными: они используются в общей ёлке и профилях.
 app.use('/media', express.static(path.join(DATA_DIR, 'ornaments'), { maxAge: '7d' }));
 
 /* ---------- Аутентификация ---------- */
@@ -177,10 +202,13 @@ app.post('/api/ornaments', auth, async (req, res) => {
       positionY: 0,
       rotation: Math.random() * 12 - 6,
       size: 1
-    }, limit);
+    }, limit, SLOTS.length);
 
-    if (!created) {
+    if (!created || created.full) {
       fs.promises.unlink(path.join(DATA_DIR, 'ornaments', path.basename(imageUrl))).catch(() => {});
+      if (created?.full) {
+        return res.status(409).json({ error: 'tree_full', message: `Ёлка заполнена: максимум ${SLOTS.length} игрушек` });
+      }
       return res.status(409).json({ error: 'limit', message: 'У тебя уже есть игрушка на этой ёлке' });
     }
 
