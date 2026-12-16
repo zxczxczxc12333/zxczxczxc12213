@@ -5,7 +5,11 @@
 
 const tg = window.Telegram?.WebApp;
 const $ = (s, r = document) => r.querySelector(s);
-const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const $ = (s, r = document) => Array.from(r.querySelectorAll(s));
+
+function emojiIcon(name, className = 'emoji-icon') {
+  return `<svg class="${className}" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#emoji-${name}"></use></svg>`;
+}
 
 const state = {
   chatId: 0,
@@ -113,9 +117,11 @@ async function loadTree() {
 
 /* в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ Toast в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ */
 let toastTimer;
-function toast(msg) {
+function toast(msg, iconName = null) {
   const el = $('#toast');
-  el.textContent = msg;
+  el.innerHTML = iconName
+    ? `${emojiIcon(iconName, 'emoji-icon toast-emoji')} ${escapeHtml(msg)}`
+    : escapeHtml(msg);
   el.classList.add('is-open');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove('is-open'), 2600);
@@ -180,7 +186,7 @@ function renderTree() {
     if (o.likes > 0) {
       const badge = document.createElement('span');
       badge.className = 'orn-likes';
-      badge.textContent = `❤️ ${o.likes}`;
+      badge.innerHTML = `${emojiIcon('heart', 'emoji-icon emoji-inline')} ${o.likes}`;
       el.appendChild(badge);
     }
 
@@ -207,7 +213,7 @@ function renderTree() {
 function renderTop() {
   const list = $('#topList');
   if (!state.top.length) {
-    list.innerHTML = '<div class="empty glass" style="border-radius:var(--r-card)"><span class="big">⭐</span>Пока пусто. Повесь первое украшение — и оно станет лидером.</div>';
+    list.innerHTML = '<div class="empty glass" style="border-radius:var(--r-card)"><span class="big">${emojiIcon('star')}</span>Пока пусто. Повесь первое украшение — и оно станет лидером.</div>';
     return;
   }
 
@@ -252,7 +258,7 @@ function renderProfile() {
 
   $('#profileName').textContent = me.name;
   $('#profileHandle').textContent = me.username ? `@${me.username}` : `ID ${me.tgId}`;
-  $('#profileAvatar').textContent = emojiFor(me.name);
+  $('#profileAvatar').innerHTML = emojiIcon(emojiFor(me.name));
 
   $('#statOrn').textContent = me.ornaments.length;
   $('#statLikes').textContent = me.totalLikes;
@@ -260,7 +266,7 @@ function renderProfile() {
 
   const grid = $('#myGrid');
   if (!me.ornaments.length) {
-    grid.innerHTML = '<div class="empty glass" style="border-radius:var(--r-card);grid-column:1/-1"><span class="big">🎨</span>Ты ещё не нарисовал игрушку.<br>Нажми «Добавить украшение».</div>';
+    grid.innerHTML = '<div class="empty glass" style="border-radius:var(--r-card);grid-column:1/-1"><span class="big">${emojiIcon('palette')}</span>Ты ещё не нарисовал игрушку.<br>Нажми «Добавить украшение».</div>';
     return;
   }
 
@@ -309,7 +315,7 @@ function spawnHearts(anchor) {
   for (let i = 0; i < 7; i++) {
     const h = document.createElement('span');
     h.className = 'heart-particle';
-    h.textContent = '❤️';
+    h.innerHTML = emojiIcon('heart');
     h.style.left = `${rect.left + rect.width / 2}px`;
     h.style.top = `${rect.top}px`;
     document.body.appendChild(h);
@@ -340,7 +346,7 @@ function openDetail(id) {
       <img class="detail-img" src="${o.imageUrl}" alt="" />
       <div class="detail-info">
         <h3>${escapeHtml(o.author.name)}</h3>
-        <p>${formatDate(o.createdAt)} · ❤️ ${o.likes}</p>
+        <p>${formatDate(o.createdAt)} · ${emojiIcon('heart', 'emoji-icon emoji-inline')} ${o.likes}</p>
       </div>
     </div>
     <div class="detail-actions">
@@ -841,7 +847,7 @@ async function saveOrnament() {
 
     haptic.success();
     closeEditor();
-    toast('🎄 Игрушка на ёлке!');
+    toast('Игрушка на ёлке!', 'tree');
 
     if (tg) {
       try { tg.HapticFeedback.notificationOccurred('success'); } catch {}
@@ -923,10 +929,10 @@ function formatDate(ts) {
 }
 
 function emojiFor(name) {
-  const emojis = ['🎄', '☃️', '🦌', '🎁', '🔔', '⭐', '❄️', '🧦'];
+  const icons = ['tree', 'snowman', 'reindeer', 'gift', 'bell', 'star', 'snowflake', 'sock'];
   let h = 0;
   for (const ch of String(name)) h = (h * 31 + ch.charCodeAt(0)) % 997;
-  return emojis[h % emojis.length];
+  return icons[h % icons.length];
 }
 
 /* в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ РЎРЅРµРі Рё РіРёСЂР»СЏРЅРґР° в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ */
@@ -938,9 +944,11 @@ function initSnow() {
 
   for (let i = 0; i < count; i++) {
     const flake = document.createElement('i');
-    flake.textContent = ['❄', '❅', '❆', '•'][i % 4];
+    flake.innerHTML = emojiIcon('snowflake', 'snow-glyph');
     flake.style.left = `${Math.random() * 100}%`;
-    flake.style.fontSize = `${6 + Math.random() * 10}px`;
+    const flakeSize = 6 + Math.random() * 10;
+    flake.style.width = `${flakeSize}px`;
+    flake.style.height = `${flakeSize}px`;
     flake.style.animationDuration = `${12 + Math.random() * 16}s`;
     flake.style.animationDelay = `${-Math.random() * 20}s`;
     flake.style.setProperty('--dx', `${(Math.random() - 0.5) * 120}px`);
