@@ -22,6 +22,9 @@ const state = {
   view: 'tree'
 };
 
+// Защита от повторных кликов, пока запрос лайка выполняется.
+const pendingLikes = new Set();
+
 /* в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ Telegram init в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ */
 function initTelegram() {
   if (!tg) {
@@ -228,7 +231,7 @@ function renderTop() {
         <strong>${escapeHtml(o.author.name)}</strong>
         <span>${formatDate(o.createdAt)}</span>
       </div>
-      <button class="like-btn ${o.liked ? 'is-liked' : ''}" data-like="${o.id}">
+      <button type="button" class="like-btn ${o.liked ? 'is-liked' : ''}" data-like="${o.id}" ${pendingLikes.has(Number(o.id)) ? 'disabled' : ''}>
         <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.4A4.1 4.1 0 0 1 12 7a4.1 4.1 0 0 1 7 3.6C19 15.6 12 20 12 20z"/></svg>
         <span>${o.likes}</span>
       </button>`;
@@ -281,32 +284,83 @@ function renderProfile() {
 }
 
 /* в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ Р›Р°Р№РєРё в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ */
+function syncLikeState(id, liked, likes) {
+  const nextLikes = Math.max(0, Number(likes) || 0);
+  const lists = [state.ornaments, state.top, state.me?.ornaments || []];
+  let previousLikes = null;
+
+  for (const list of lists) {
+    for (const ornament of list) {
+      if (Number(ornament.id) !== Number(id)) continue;
+      if (previousLikes === null) previousLikes = Number(ornament.likes) || 0;
+      ornament.likes = nextLikes;
+      ornament.liked = Boolean(liked);
+    }
+  }
+
+  if (previousLikes !== null) {
+    state.stats.likes = Math.max(0, (Number(state.stats.likes) || 0) + nextLikes - previousLikes);
+  }
+}
+
 async function toggleLike(id, btn) {
+  if (pendingLikes.has(Number(id))) return false;
+
+  const known = [state.ornaments, state.top, state.me?.ornaments || []]
+    .flat()
+    .find((ornament) => Number(ornament.id) === Number(id));
+  const previousLiked = Boolean(known?.liked);
+  const previousLikes = Number(known?.likes) || 0;
+  const optimisticLiked = !previousLiked;
+  const optimisticLikes = Math.max(0, previousLikes + (optimisticLiked ? 1 : -1));
+  const heartRect = btn?.getBoundingClientRect?.();
+
+  pendingLikes.add(Number(id));
+  if (known) {
+    syncLikeState(id, optimisticLiked, optimisticLikes);
+    renderTree();
+    renderTop();
+    renderProfile();
+  }
+
   try {
-    const res = await api(`/api/ornaments/${id}/like`, { method: 'POST' });
-    if (res.liked) {
+    let result;
+    try {
+      result = await api(`/api/ornaments/${id}/like`, { method: 'POST' });
+    } catch (error) {
+      if (known) {
+        syncLikeState(id, previousLiked, previousLikes);
+        renderTree();
+        renderTop();
+        renderProfile();
+      }
+      haptic.error();
+      toast('Не удалось поставить лайк');
+      return false;
+    }
+
+    syncLikeState(id, Boolean(result.liked), Number(result.likes));
+    if (result.liked) {
       haptic.success();
-      spawnHearts(btn);
+      if (heartRect) spawnHearts({ getBoundingClientRect: () => heartRect });
     } else {
       haptic.light();
     }
 
-    const orn = state.ornaments.find((o) => o.id === id) || state.top.find((o) => o.id === id);
-    if (orn) { orn.likes = res.likes; orn.liked = res.liked; }
-
-    if (btn) {
-      btn.classList.toggle('is-liked', res.liked);
-      btn.classList.add('pop');
-      setTimeout(() => btn.classList.remove('pop'), 460);
-      const cnt = $('span', btn);
-      if (cnt) cnt.textContent = res.likes;
-    }
-
+    // Сразу показываем ответ сервера, затем обновляем весь топ, чтобы пересчитать места.
     renderTree();
     renderTop();
-  } catch (e) {
-    haptic.error();
-    toast('Не удалось поставить лайк');
+    renderProfile();
+
+    try {
+      await loadTree();
+    } catch (error) {
+      console.warn('Не удалось обновить топ после лайка:', error);
+    }
+    return true;
+  } finally {
+    pendingLikes.delete(Number(id));
+    renderTop();
   }
 }
 
@@ -358,8 +412,8 @@ function openDetail(id) {
     </div>`;
 
   $('#detailLike').addEventListener('click', async (e) => {
-    await toggleLike(o.id, e.currentTarget);
-    closeDetail();
+    const changed = await toggleLike(o.id, e.currentTarget);
+    if (changed) closeDetail();
   });
 
   const del = $('#detailDelete');
