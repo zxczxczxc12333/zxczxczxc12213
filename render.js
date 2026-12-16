@@ -245,10 +245,19 @@ async function renderTreePng(ornaments, opts = {}) {
 /* ---------- РЎРѕС…СЂР°РЅРµРЅРёРµ СЂРёСЃСѓРЅРєР° ---------- */
 
 async function saveOrnamentImage(buffer, userId) {
+  const source = sharp(buffer, { limitInputPixels: 20_000_000 });
+  const metadata = await source.metadata();
+  if (!['png', 'jpeg', 'webp'].includes(metadata.format) ||
+      !metadata.width || !metadata.height ||
+      metadata.width * metadata.height > 20_000_000) {
+    throw new Error('Неподдерживаемый или слишком большой файл изображения');
+  }
+
   const name = `u${userId}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}.png`;
   const abs = path.join(ORN_DIR, name);
 
-  await sharp(buffer)
+  await source
+    .rotate()
     .resize(512, 512, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
     .png({ compressionLevel: 9 })
     .toFile(abs);
