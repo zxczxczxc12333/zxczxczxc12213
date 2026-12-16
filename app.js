@@ -122,14 +122,14 @@ function toast(msg) {
 }
 
 /* в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ РќР°РІРёРіР°С†РёСЏ в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ */
-const TITLES = { tree: 'РЃР»РєР°', top: 'РўРѕРї', profile: 'РџСЂРѕС„РёР»СЊ' };
+const TITLES = { tree: 'Ёлка', top: 'Топ', profile: 'Профиль' };
 
 function setView(name) {
   state.view = name;
   $$('.seg-btn').forEach((b) => b.classList.toggle('is-active', b.dataset.view === name));
   $$('.tab-btn').forEach((b) => b.classList.toggle('is-active', b.dataset.view === name));
   $$('.view').forEach((v) => v.classList.toggle('is-active', v.dataset.view === name));
-  $('#navTitle').textContent = TITLES[name] || 'РЃР»РєР°';
+  $('#navTitle').textContent = TITLES[name] || 'Ёлка';
 
   const idx = ['tree', 'top', 'profile'].indexOf(name);
   const thumb = $('#segThumb');
@@ -180,7 +180,7 @@ function renderTree() {
     if (o.likes > 0) {
       const badge = document.createElement('span');
       badge.className = 'orn-likes';
-      badge.textContent = `вќ¤ ${o.likes}`;
+      badge.textContent = `❤️ ${o.likes}`;
       el.appendChild(badge);
     }
 
@@ -189,17 +189,17 @@ function renderTree() {
   });
 
   $('#treeStats').innerHTML =
-    `<span><b>${state.stats.total}</b> СѓРєСЂР°С€РµРЅРёР№</span>` +
-    `<span><b>${state.stats.likes}</b> Р»Р°Р№РєРѕРІ</span>` +
-    `<span><b>${state.stats.authors}</b> СѓС‡Р°СЃС‚РЅРёРєРѕРІ</span>`;
+    `<span><b>${state.stats.total}</b> украшений</span>` +
+    `<span><b>${state.stats.likes}</b> лайков</span>` +
+    `<span><b>${state.stats.authors}</b> участников</span>`;
 
   const addBtn = $('#addBtn');
   if (state.me && !state.me.canCreate) {
     addBtn.disabled = true;
-    addBtn.innerHTML = '<svg viewBox="0 0 24 24" class="ico"><path d="M20 6L9 17l-5-5"/></svg> РўРІРѕСЏ РёРіСЂСѓС€РєР° СѓР¶Рµ РЅР° С‘Р»РєРµ';
+    addBtn.innerHTML = '<svg viewBox="0 0 24 24" class="ico"><path d="M20 6L9 17l-5-5"/></svg> Твоя игрушка уже на ёлке';
   } else {
     addBtn.disabled = false;
-    addBtn.innerHTML = '<svg viewBox="0 0 24 24" class="ico"><path d="M12 5v14M5 12h14"/></svg> Р”РѕР±Р°РІРёС‚СЊ СѓРєСЂР°С€РµРЅРёРµ';
+    addBtn.innerHTML = '<svg viewBox="0 0 24 24" class="ico"><path d="M12 5v14M5 12h14"/></svg> Добавить украшение';
   }
 }
 
@@ -207,7 +207,7 @@ function renderTree() {
 function renderTop() {
   const list = $('#topList');
   if (!state.top.length) {
-    list.innerHTML = '<div class="empty glass" style="border-radius:var(--r-card)"><span class="big">в­ђпёЏ</span>РџРѕРєР° РїСѓСЃС‚Рѕ. РџРѕРІРµСЃСЊ РїРµСЂРІРѕРµ СѓРєСЂР°С€РµРЅРёРµ вЂ” Рё РѕРЅРѕ СЃС‚Р°РЅРµС‚ Р»РёРґРµСЂРѕРј.</div>';
+    list.innerHTML = '<div class="empty glass" style="border-radius:var(--r-card)"><span class="big">⭐</span>Пока пусто. Повесь первое украшение — и оно станет лидером.</div>';
     return;
   }
 
@@ -245,8 +245,8 @@ function renderTop() {
 function renderProfile() {
   const me = state.me;
   if (!me) {
-    $('#profileName').textContent = 'Р“РѕСЃС‚СЊ';
-    $('#profileHandle').textContent = 'РІРѕР№РґРё С‡РµСЂРµР· Telegram';
+    $('#profileName').textContent = 'Гость';
+    $('#profileHandle').textContent = 'Войди через Telegram';
     return;
   }
 
@@ -260,7 +260,7 @@ function renderProfile() {
 
   const grid = $('#myGrid');
   if (!me.ornaments.length) {
-    grid.innerHTML = '<div class="empty glass" style="border-radius:var(--r-card);grid-column:1/-1"><span class="big">рџЋЁ</span>РўС‹ РµС‰С‘ РЅРµ РЅР°СЂРёСЃРѕРІР°Р» РёРіСЂСѓС€РєСѓ.<br>РќР°Р¶РјРё В«Р”РѕР±Р°РІРёС‚СЊ СѓРєСЂР°С€РµРЅРёРµВ».</div>';
+    grid.innerHTML = '<div class="empty glass" style="border-radius:var(--r-card);grid-column:1/-1"><span class="big">🎨</span>Ты ещё не нарисовал игрушку.<br>Нажми «Добавить украшение».</div>';
     return;
   }
 
@@ -300,7 +300,7 @@ async function toggleLike(id, btn) {
     renderTop();
   } catch (e) {
     haptic.error();
-    toast('РќРµ СѓРґР°Р»РѕСЃСЊ РїРѕСЃС‚Р°РІРёС‚СЊ Р»Р°Р№Рє');
+    toast('Не удалось поставить лайк');
   }
 }
 
@@ -309,7 +309,7 @@ function spawnHearts(anchor) {
   for (let i = 0; i < 7; i++) {
     const h = document.createElement('span');
     h.className = 'heart-particle';
-    h.textContent = 'вќ¤пёЏ';
+    h.textContent = '❤️';
     h.style.left = `${rect.left + rect.width / 2}px`;
     h.style.top = `${rect.top}px`;
     document.body.appendChild(h);
@@ -340,15 +340,15 @@ function openDetail(id) {
       <img class="detail-img" src="${o.imageUrl}" alt="" />
       <div class="detail-info">
         <h3>${escapeHtml(o.author.name)}</h3>
-        <p>${formatDate(o.createdAt)} В· вќ¤пёЏ ${o.likes}</p>
+        <p>${formatDate(o.createdAt)} · ❤️ ${o.likes}</p>
       </div>
     </div>
     <div class="detail-actions">
       <button class="btn-secondary" id="detailLike">
         <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.4A4.1 4.1 0 0 1 12 7a4.1 4.1 0 0 1 7 3.6C19 15.6 12 20 12 20z"/></svg>
-        ${o.liked ? 'РЈР±СЂР°С‚СЊ Р»Р°Р№Рє' : 'РќСЂР°РІРёС‚СЃСЏ'}
+        ${o.liked ? 'Убрать лайк' : 'Нравится'}
       </button>
-      ${mine ? '<button class="btn-secondary btn-danger" id="detailDelete">РЈРґР°Р»РёС‚СЊ</button>' : ''}
+      ${mine ? '<button class="btn-secondary btn-danger" id="detailDelete">Удалить</button>' : ''}
     </div>`;
 
   $('#detailLike').addEventListener('click', async (e) => {
@@ -363,11 +363,11 @@ function openDetail(id) {
         await api(`/api/ornaments/${o.id}`, { method: 'DELETE' });
         haptic.success();
         closeDetail();
-        toast('РЈРєСЂР°С€РµРЅРёРµ СЃРЅСЏС‚Рѕ СЃ С‘Р»РєРё');
+        toast('Украшение снято с ёлки');
         await loadTree();
       } catch {
         haptic.error();
-        toast('РќРµ СѓРґР°Р»РѕСЃСЊ СѓРґР°Р»РёС‚СЊ');
+        toast('Не удалось удалить');
       }
     });
   }
@@ -792,7 +792,7 @@ function markUsed() {
 
 function openEditor() {
   if (state.me && !state.me.canCreate) {
-    toast('РќР° СЌС‚РѕР№ С‘Р»РєРµ Сѓ С‚РµР±СЏ СѓР¶Рµ РµСЃС‚СЊ РёРіСЂСѓС€РєР°');
+    toast('На этой ёлке у тебя уже есть игрушка');
     haptic.error();
     return;
   }
@@ -821,7 +821,7 @@ async function saveOrnament() {
   }
   if (!painted) {
     haptic.error();
-    toast('РЎРЅР°С‡Р°Р»Р° РЅР°СЂРёСЃСѓР№ РёРіСЂСѓС€РєСѓ РёР»Рё РІС‹Р±РµСЂРё В«Р—Р°Р»РёРІРєСѓВ»');
+    toast('Сначала нарисуй игрушку или выбери «Заливку»');
     return;
   }
 
@@ -829,7 +829,7 @@ async function saveOrnament() {
 
   const btn = $('#saveEdit');
   const original = btn.textContent;
-  btn.textContent = 'РЎРѕС…СЂР°РЅСЏСЋвЂ¦';
+  btn.textContent = 'Сохраняю…';
 
   try {
     const dataUrl = exportOrnament();
@@ -841,7 +841,7 @@ async function saveOrnament() {
 
     haptic.success();
     closeEditor();
-    toast('рџЋ„ РРіСЂСѓС€РєР° РЅР° С‘Р»РєРµ!');
+    toast('🎄 Игрушка на ёлке!');
 
     if (tg) {
       try { tg.HapticFeedback.notificationOccurred('success'); } catch {}
@@ -856,7 +856,7 @@ async function saveOrnament() {
     }
   } catch (e) {
     haptic.error();
-    const msg = e.status === 409 ? 'РЈ С‚РµР±СЏ СѓР¶Рµ РµСЃС‚СЊ РёРіСЂСѓС€РєР° РЅР° СЌС‚РѕР№ С‘Р»РєРµ' : 'РќРµ СѓРґР°Р»РѕСЃСЊ СЃРѕС…СЂР°РЅРёС‚СЊ РёРіСЂСѓС€РєСѓ';
+    const msg = e.status === 409 ? 'У тебя уже есть игрушка на этой ёлке' : 'Не удалось сохранить игрушку';
     toast(msg);
   } finally {
     saving = false;
@@ -916,14 +916,14 @@ function formatDate(ts) {
   const d = new Date(ts * 1000);
   const now = new Date();
   const diff = (now - d) / 1000;
-  if (diff < 60) return 'С‚РѕР»СЊРєРѕ С‡С‚Рѕ';
-  if (diff < 3600) return `${Math.floor(diff / 60)} РјРёРЅ РЅР°Р·Р°Рґ`;
-  if (diff < 86400) return `${Math.floor(diff / 3600)} С‡ РЅР°Р·Р°Рґ`;
+  if (diff < 60) return 'только что';
+  if (diff < 3600) return `${Math.floor(diff / 60)} мин назад`;
+  if (diff < 86400) return `${Math.floor(diff / 3600)} ч назад`;
   return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
 }
 
 function emojiFor(name) {
-  const emojis = ['рџЋ„', 'в›„пёЏ', 'рџ¦Њ', 'рџЋЃ', 'рџ””', 'в­ђпёЏ', 'вќ„пёЏ', 'рџ§¦'];
+  const emojis = ['🎄', '☃️', '🦌', '🎁', '🔔', '⭐', '❄️', '🧦'];
   let h = 0;
   for (const ch of String(name)) h = (h * 31 + ch.charCodeAt(0)) % 997;
   return emojis[h % emojis.length];
@@ -938,7 +938,7 @@ function initSnow() {
 
   for (let i = 0; i < count; i++) {
     const flake = document.createElement('i');
-    flake.textContent = ['вќ„', 'вќ…', 'вќ†', 'вЂў'][i % 4];
+    flake.textContent = ['❄', '❅', '❆', '•'][i % 4];
     flake.style.left = `${Math.random() * 100}%`;
     flake.style.fontSize = `${6 + Math.random() * 10}px`;
     flake.style.animationDuration = `${12 + Math.random() * 16}s`;
@@ -1027,7 +1027,7 @@ function bindEvents() {
   $('#navAction').addEventListener('click', async () => {
     haptic.light();
     await loadTree();
-    toast('РћР±РЅРѕРІР»РµРЅРѕ');
+    toast('Обновлено');
   });
 }
 
@@ -1046,11 +1046,11 @@ async function boot() {
     await loadTree();
   } catch (e) {
     if (e.status === 401) {
-      toast('РћС‚РєСЂРѕР№ РїСЂРёР»РѕР¶РµРЅРёРµ С‡РµСЂРµР· Telegram');
+      toast('Открой приложение через Telegram');
       $('#ornamentLayer').innerHTML = '';
-      $('#topList').innerHTML = '<div class="empty glass" style="border-radius:var(--r-card)"><span class="big">рџ”’</span>РќСѓР¶РµРЅ РІС…РѕРґ С‡РµСЂРµР· Telegram</div>';
+      $('#topList').innerHTML = '<div class="empty glass" style="border-radius:var(--r-card)"><span class="big">🔒</span>Нужен вход через Telegram</div>';
     } else {
-      toast('РќРµ СѓРґР°Р»РѕСЃСЊ Р·Р°РіСЂСѓР·РёС‚СЊ С‘Р»РєСѓ');
+      toast('Не удалось загрузить ёлку');
     }
   }
 }
