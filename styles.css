@@ -792,6 +792,48 @@ html[data-theme="light"] .tab-btn.is-active { background: rgba(255, 255, 255, 0.
 }
 .canvas-hint.is-hidden { opacity: 0; }
 
+.photo-upload-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  min-width: 0;
+}
+.photo-upload-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid rgba(0, 122, 255, 0.42);
+  border-radius: 12px;
+  color: #fff;
+  background: linear-gradient(180deg, rgba(0, 122, 255, 0.30), rgba(0, 122, 255, 0.14));
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.photo-upload-btn svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.photo-upload-btn:active { transform: scale(0.96); opacity: 0.8; }
+.photo-upload-note {
+  color: var(--text-2);
+  font-size: 11px;
+  line-height: 1.35;
+  min-width: 0;
+}
+
 /* в•ђв•ђв•ђ Р¤РћР РњР« в•ђв•ђв•ђ */
 .shapes {
   display: grid;
