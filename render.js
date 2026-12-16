@@ -38,9 +38,22 @@ function slotScale(y) {
 let treeDataUri = null;
 function getTreeDataUri() {
   if (treeDataUri) return treeDataUri;
-  const p = path.join(__dirname, 'public', 'tree-render.png');
-  if (!fs.existsSync(p)) return null;
-  treeDataUri = `data:image/png;base64,${fs.readFileSync(p).toString('base64')}`;
+
+  // В Bothost файлы из корня репозитория копируются прямо в /app.
+  // Сначала проверяем старый путь, затем реальное расположение PNG и WebP.
+  const candidates = [
+    path.join(__dirname, 'public', 'tree-render.png'),
+    path.join(__dirname, 'tree-render.png'),
+    path.join(__dirname, 'tree-web.webp')
+  ];
+  const imagePath = candidates.find((candidate) => fs.existsSync(candidate));
+  if (!imagePath) {
+    console.error('[render] файл фоновой ёлки не найден:', candidates);
+    return null;
+  }
+
+  const mime = path.extname(imagePath).toLowerCase() === '.webp' ? 'image/webp' : 'image/png';
+  treeDataUri = `data:${mime};base64,${fs.readFileSync(imagePath).toString('base64')}`;
   return treeDataUri;
 }
 
@@ -77,7 +90,7 @@ function esc(s) {
 
 function displayName(row) {
   const name = [row.first_name, row.last_name].filter(Boolean).join(' ').trim();
-  return name || (row.username ? `@${row.username}` : 'Р“РѕСЃС‚СЊ');
+  return name || (row.username ? `@${row.username}` : 'Гость');
 }
 
 function toDataUri(absPath) {
@@ -91,7 +104,7 @@ function toDataUri(absPath) {
   }
 }
 
-function buildTreeSvg(ornaments, { title = 'РќР°С€Р° С‘Р»РєР°', subtitle = '' } = {}) {
+function buildTreeSvg(ornaments, { title = 'Наша ёлка', subtitle = '' } = {}) {
   /* в”Ђв”Ђ С‘Р»РєР° в”Ђв”Ђ */
   const treeUri = getTreeDataUri();
   const treeImg = treeUri
@@ -122,12 +135,12 @@ function buildTreeSvg(ornaments, { title = 'РќР°С€Р° С‘Р»РєР°'
         <circle cx="0" cy="0" r="${R.toFixed(1)}" fill="none" stroke="rgba(255,255,255,0.62)" stroke-width="2" />
         <path d="M${(-R * 0.55).toFixed(1)},${(-R * 0.62).toFixed(1)} A${R.toFixed(1)},${R.toFixed(1)} 0 0 1 ${(R * 0.55).toFixed(1)},${(-R * 0.62).toFixed(1)}" fill="none" stroke="rgba(255,255,255,0.40)" stroke-width="2.4" stroke-linecap="round" />
         <ellipse cx="${(-R * 0.34).toFixed(1)}" cy="${(-R * 0.40).toFixed(1)}" rx="${(R * 0.26).toFixed(1)}" ry="${(R * 0.16).toFixed(1)}" fill="rgba(255,255,255,0.55)" transform="rotate(-28)" />
-        <text x="0" y="${(R + 19).toFixed(1)}" text-anchor="middle" font-family='VT323' font-size="15" font-weight="600" fill="rgba(255,255,255,0.94)">${esc(name)}</text>
+        <text x="0" y="${(R + 19).toFixed(1)}" text-anchor="middle" font-family='Press Start 2P' font-size="15" font-weight="600" fill="rgba(255,255,255,0.94)">${esc(name)}</text>
         ${
           o.likes > 0
             ? `<g transform="translate(${(R * 0.86).toFixed(1)},${(-R * 0.72).toFixed(1)})">
                  <rect x="-15" y="-11" width="${(34 + String(o.likes).length * 8).toFixed(0)}" height="22" rx="11" fill="rgba(18,18,26,0.80)" stroke="rgba(255,255,255,0.28)" stroke-width="1"/>
-                 <text x="${(2 + String(o.likes).length * 4).toFixed(0)}" y="5" text-anchor="middle" font-family='VT323' font-size="13" font-weight="700" fill="#FF6B8A">в™Ґ ${o.likes}</text>
+                 <text x="${(2 + String(o.likes).length * 4).toFixed(0)}" y="5" text-anchor="middle" font-family='Press Start 2P' font-size="13" font-weight="700" fill="#FF6B8A">${o.likes}</text>
                </g>`
             : ''
         }
@@ -212,14 +225,14 @@ function buildTreeSvg(ornaments, { title = 'РќР°С€Р° С‘Р»РєР°'
   <g>
     <rect x="${W * 0.05}" y="36" width="${W * 0.90}" height="82" rx="26" fill="url(#panelGrad)" stroke="rgba(255,255,255,0.18)"/>
     <rect x="${W * 0.05}" y="36" width="${W * 0.90}" height="1.4" fill="url(#edgeLight)"/>
-    <text x="${CX}" y="76" text-anchor="middle" font-family='VT323' font-size="30" font-weight="700" fill="#ffffff">${esc(title)}</text>
-    <text x="${CX}" y="102" text-anchor="middle" font-family='VT323' font-size="15" fill="rgba(255,255,255,0.60)">${esc(subtitle)}</text>
+    <text x="${CX}" y="76" text-anchor="middle" font-family='Press Start 2P' font-size="30" font-weight="700" fill="#ffffff">${esc(title)}</text>
+    <text x="${CX}" y="102" text-anchor="middle" font-family='Press Start 2P' font-size="15" fill="rgba(255,255,255,0.60)">${esc(subtitle)}</text>
   </g>
 
   <g>
     <rect x="${W * 0.08}" y="1016" width="${W * 0.84}" height="58" rx="22" fill="url(#panelGrad)" stroke="rgba(255,255,255,0.16)"/>
     <rect x="${W * 0.08}" y="1016" width="${W * 0.84}" height="1.2" fill="url(#edgeLight)"/>
-    <text x="${CX}" y="1052" text-anchor="middle" font-family='VT323' font-size="17" fill="rgba(255,255,255,0.86)">рџЋ„ РЈРєСЂР°С€РµРЅРёР№: ${ornaments.length}   В·   вќ¤пёЏ Р›Р°Р№РєРѕРІ: ${totalLikes}</text>
+    <text x="${CX}" y="1052" text-anchor="middle" font-family='Press Start 2P' font-size="17" fill="rgba(255,255,255,0.86)">Украшений: ${ornaments.length}   ·   Лайков: ${totalLikes}</text>
   </g>
 </svg>`;
 }
