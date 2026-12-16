@@ -581,9 +581,8 @@ function initEditor() {
 }
 
 function loadPhotoFile(file) {
-  const allowedTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
-  if (!allowedTypes.has(file.type)) {
-    toast('Выбери фото в формате JPG, PNG или WebP');
+  if (!file.type || !file.type.startsWith('image/')) {
+    toast('Выбери файл изображения');
     haptic.error();
     return;
   }
