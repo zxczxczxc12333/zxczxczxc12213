@@ -30,10 +30,11 @@ function initTelegram() {
     tg.disableVerticalSwipes?.();
     tg.enableClosingConfirmation?.();
 
-    const scheme = tg.colorScheme === 'light' ? 'light' : 'dark';
+    // Дизайн приложения всегда остаётся в тёмной теме — независимо от темы Telegram.
+    const scheme = 'dark';
     document.documentElement.dataset.theme = scheme;
-    tg.setHeaderColor?.(scheme === 'light' ? '#F2F2F7' : '#05060c');
-    tg.setBackgroundColor?.(scheme === 'light' ? '#F2F2F7' : '#05060c');
+    tg.setHeaderColor?.('#05060c');
+    tg.setBackgroundColor?.('#05060c');
 
     state.initData = tg.initData || '';
 
