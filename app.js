@@ -862,7 +862,9 @@ async function saveOrnament() {
     }
   } catch (e) {
     haptic.error();
-    const msg = e.status === 409 ? 'У тебя уже есть игрушка на этой ёлке' : 'Не удалось сохранить игрушку';
+    const msg = e.payload?.error === 'tree_full'
+      ? `Ёлка заполнена: максимум ${SLOTS.length} игрушек`
+      : e.status === 409 ? 'У тебя уже есть игрушка на этой ёлке' : 'Не удалось сохранить игрушку';
     toast(msg);
   } finally {
     saving = false;
