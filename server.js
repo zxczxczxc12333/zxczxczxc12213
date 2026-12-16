@@ -179,7 +179,7 @@ app.post('/api/ornaments', auth, async (req, res) => {
     if (typeof image !== 'string' || !/^data:image\/(png|webp);base64,[A-Za-z0-9+/=]+$/.test(image)) {
       return res.status(400).json({ error: 'image required (PNG or WebP data URL)' });
     }
-    if (image.length > 1024 * 1024) {
+    if (image.length > 2 * 1024 * 1024) {
       return res.status(413).json({ error: 'image too large' });
     }
 
@@ -188,7 +188,7 @@ app.post('/api/ornaments', auth, async (req, res) => {
 
     const base64 = image.slice(image.indexOf(',') + 1);
     const buffer = Buffer.from(base64, 'base64');
-    if (!buffer.length || buffer.length > 768 * 1024) {
+    if (!buffer.length || buffer.length > 1536 * 1024) {
       return res.status(413).json({ error: 'invalid or oversized image' });
     }
 
