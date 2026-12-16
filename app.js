@@ -5,7 +5,7 @@
 
 const tg = window.Telegram?.WebApp;
 const $ = (s, r = document) => r.querySelector(s);
-const $ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 
 function emojiIcon(name, className = 'emoji-icon') {
   return `<svg class="${className}" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#emoji-${name}"></use></svg>`;
