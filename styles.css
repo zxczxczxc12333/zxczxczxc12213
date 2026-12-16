@@ -1069,3 +1069,23 @@ h1, h2, h3, .seg-btn, .primary-btn, .tab-btn span, .brand,
 .text-btn, .editor-head strong { font-size: 9px; }
 .shape-btn span, .brush-label, .brush-value { font-size: 8px; }
 
+
+
+/* Единый набор векторных эмодзи: не зависит от системного шрифта устройства. */
+.emoji-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.emoji-icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.16em;
+  overflow: visible;
+  flex: 0 0 auto;
+}
+.emoji-inline { width: 1em; height: 1em; }
+.empty .big .emoji-icon { width: 40px; height: 40px; vertical-align: middle; }
+.avatar .emoji-icon { width: 42px; height: 42px; vertical-align: middle; }
+.heart-particle { width: 18px; height: 18px; font-size: 0; }
+.heart-particle .emoji-icon { width: 100%; height: 100%; }
+.toast-emoji { width: 20px; height: 20px; vertical-align: -0.24em; margin-right: 4px; }
+.snow i { display: block; color: transparent; }
+.snow-glyph { display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 2px rgba(130, 224, 255, .7)); }
