@@ -107,8 +107,37 @@ function createOrnament({ userId, chatId, imageUrl, shape, positionX, positionY,
   );
 }
 
-/** Check the per-chat limit and insert atomically to prevent concurrent duplicates. */
-function createOrnamentIfBelowLimit(data, limit) {
+/** Reassign old records to unique visible slots, oldest ornaments first. */
+function repairSlots(maxSlots = 35) {
+  const capacity = Math.max(1, Math.floor(Number(maxSlots) || 35));
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    let repaired = 0;
+    const overCapacity = [];
+
+    for (const { chat_id: chatId } of chatIdsWithOrnamentsStmt.all()) {
+      const rows = ornamentsForSlotRepairStmt.all(chatId);
+      if (rows.length > capacity) overCapacity.push({ chatId, count: rows.length, capacity });
+
+      rows.slice(0, capacity).forEach((row, slot) => {
+        if (row.slot !== slot) {
+          updateOrnamentSlotStmt.run(slot, row.id);
+          repaired++;
+        }
+      });
+    }
+
+    db.exec('COMMIT');
+    return { repaired, overCapacity };
+  } catch (error) {
+    db.exec('ROLLBACK');
+    throw error;
+  }
+}
+
+/** Enforce per-user and per-tree limits and select a free slot atomically. */
+function createOrnamentIfBelowLimit(data, limit, maxSlots = 35) {
+  const capacity = Math.max(1, Math.floor(Number(maxSlots) || 35));
   db.exec('BEGIN IMMEDIATE');
   try {
     const existing = countByUserStmt.get(data.userId, data.chatId).n;
@@ -117,7 +146,15 @@ function createOrnamentIfBelowLimit(data, limit) {
       return null;
     }
 
-    const slot = countByChatStmt.get(data.chatId).n;
+    const usedSlots = new Set(ornamentSlotsByChatStmt.all(data.chatId).map((row) => Number(row.slot)));
+    let slot = 0;
+    while (slot < capacity && usedSlots.has(slot)) slot++;
+
+    if (slot >= capacity) {
+      db.exec('COMMIT');
+      return { full: true };
+    }
+
     const row = createOrnament({ ...data, slot });
     db.exec('COMMIT');
     return { row, slot };
@@ -165,6 +202,10 @@ const ornamentByIdStmt = db.prepare(`
 
 const countByUserStmt = db.prepare('SELECT COUNT(*) AS n FROM ornaments WHERE user_id = ? AND chat_id = ?');
 const countByChatStmt = db.prepare('SELECT COUNT(*) AS n FROM ornaments WHERE chat_id = ?');
+const ornamentSlotsByChatStmt = db.prepare('SELECT slot FROM ornaments WHERE chat_id = ?');
+const chatIdsWithOrnamentsStmt = db.prepare('SELECT DISTINCT chat_id FROM ornaments');
+const ornamentsForSlotRepairStmt = db.prepare('SELECT id, slot FROM ornaments WHERE chat_id = ? ORDER BY created_at ASC, id ASC');
+const updateOrnamentSlotStmt = db.prepare('UPDATE ornaments SET slot = ? WHERE id = ?');
 
 function totalLikesForUser(userId, chatId) {
   return db.prepare(`
@@ -226,6 +267,7 @@ module.exports = {
   userByTg: (tgId) => userByTgStmt.get(tgId),
   createOrnament,
   createOrnamentIfBelowLimit,
+  repairSlots,
   ornamentsByChat: (chatId) => ornamentsByChatStmt.all(chatId),
   topOrnaments: (chatId, limit = 20) => topOrnamentsStmt.all(chatId, limit),
   userOrnaments: (userId, chatId) => userOrnamentsStmt.all(userId, chatId),
